@@ -28,3 +28,19 @@ for(const [title,file,x,y,kind] of discoveries){let group=el('g',{'class':'garde
 let a=document.createElement('article');a.className='discovery';a.style.left=x/10+'%';a.style.top=(y+(kind==='fountain'?125:0))/36+'%';let trigger=document.createElement('button');trigger.className='target';trigger.textContent=title;trigger.setAttribute('aria-haspopup','dialog');a.append(trigger);root.append(a);let glow=kind==='fountain'?fountain:group;glow.classList.add('garden-object');a.addEventListener('pointerenter',()=>glow.classList.add('lit'));a.addEventListener('pointerleave',()=>glow.classList.remove('lit'));trigger.onclick=()=>{reading.replaceChildren();document.querySelector('#reading-title').textContent=title;let text=document.createElement('div');text.innerHTML=notes[title]||'';reading.append(text);let gallery=document.createElement('div');gallery.className='reading-media';gallery.append(media(file,title));if(title==='Gallery')for(const f of ['photo-07.jpg','photo-08.jpg','clip.mp4'])gallery.append(media(f,title));reading.append(gallery);dialog.showModal();dialog.scrollTop=0;};}
 dialog.addEventListener('close',()=>{reading.querySelectorAll('video').forEach(v=>v.pause());reading.querySelectorAll('iframe').forEach(f=>f.remove());});document.querySelector('#close-reading').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
 const progress=document.querySelector('#progress');function update(){let max=document.documentElement.scrollHeight-innerHeight;progress.textContent=Math.round(max?scrollY/max*100:0)+'% explored'}addEventListener('scroll',update,{passive:true});update();const sound=document.querySelector('#sound'),ambient=document.querySelector('#ambient');sound.onclick=async()=>{if(!ambient.paused){ambient.pause();sound.textContent='Sound off';sound.setAttribute('aria-pressed','false')}else{try{await ambient.play();sound.textContent='Sound on';sound.setAttribute('aria-pressed','true')}catch{sound.textContent='Add ambient.mp3'}}};
+let lastTrail = 0;
+
+document.addEventListener('mousemove', (e) => {
+  if (Date.now() - lastTrail < 45) return;
+  lastTrail = Date.now();
+
+  const dot = document.createElement('span');
+  dot.className = 'butterfly-trail';
+
+  dot.style.left = e.clientX + 'px';
+  dot.style.top = e.clientY + 'px';
+
+  document.body.appendChild(dot);
+
+  setTimeout(() => dot.remove(), 800);
+});
